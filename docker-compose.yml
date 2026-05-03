@@ -1,0 +1,6 @@
+services:
+  sass-compiler:
+    build: .
+    volumes:
+      - ./src:/app/src
+      - ./dist:/app/dist

@@ -1,0 +1,46 @@
+// =============================================================================
+// Navbar Component
+// =============================================================================
+
+.navbar-custom {
+  background-color: rgba($gray-900, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid $gray-700;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  transition: $transition-base;
+
+  .navbar-brand {
+    font-weight: 800;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+
+    .brand-accent {
+      color: $blue-400;
+    }
+  }
+
+  .nav-link {
+    color: $gray-400;
+    font-weight: 500;
+    padding: 0.5rem 1rem !important;
+    border-radius: $border-radius-sm;
+    transition: color 0.2s ease, background-color 0.2s ease;
+
+    &:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    &.active {
+      color: #ffffff;
+      background-color: rgba($blue-500, 0.15);
+    }
+
+    i {
+      font-size: 1rem;
+    }
+  }
+}
