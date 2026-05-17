@@ -1,6 +1,59 @@
 services:
-  sass-compiler:
+  # PHP + Apache web server
+  web:
     build: .
+    ports:
+      - "8080:80"
     volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: unistay
+      MYSQL_USER: unistay_user
+      MYSQL_PASSWORD: unistay_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # phpMyAdmin (optional - for easy DB management)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: unistay_user
+      PMA_PASSWORD: unistay_pass
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  # SASS compiler (keeps compiling SCSS in the background)
+  sass-compiler:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./package.json:/app/package.json
       - ./src:/app/src
       - ./dist:/app/dist
+    command: sh -c "npm install && npm run watch"
+    restart: unless-stopped
+
+volumes:
+  db_data:

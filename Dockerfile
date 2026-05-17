@@ -1,12 +1,16 @@
-FROM node:22-alpine
-WORKDIR /app
+FROM php:8.3-apache
 
-# Copy package files and install dependencies
-COPY package.json .
-RUN npm install
+# Install PHP extensions for MySQL (PDO)
+RUN docker-php-ext-install pdo pdo_mysql
 
-# Copy source code
+# Enable Apache mod_rewrite
+RUN a2enmod rewrite
+
+# Set the document root to /var/www/html
+WORKDIR /var/www/html
+
+# Copy project files into the container
 COPY . .
 
-# Default command: watch SCSS for changes
-CMD ["npm", "run", "watch"]
+# Apache runs on port 80 by default
+EXPOSE 80
