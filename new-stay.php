@@ -1,4 +1,6 @@
 <?php
+require_once 'includes/db.php';
+
 $success = false;
 $error = '';
 
@@ -9,35 +11,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $dormAddress = trim($_POST['dormAddress'] ?? '');
     $dormWebsite = trim($_POST['dormWebsite'] ?? '');
     $description = trim($_POST['description'] ?? '');
+    $hasParking  = isset($_POST['hasParking']) ? 1 : 0;
 
     if ($senderName && $senderEmail && $dormName && $dormAddress) {
-        // Build the email
-        $to = 'contact@unistaymaribor.com'; // <-- change to your real email
-        $subject = "UniStay – New Dorm Suggestion: $dormName";
-
-        $body  = "A visitor has suggested a new dormitory to add to UniStay.\n\n";
-        $body .= "--- Submitter ---\n";
-        $body .= "Name:  $senderName\n";
-        $body .= "Email: $senderEmail\n\n";
-        $body .= "--- Dormitory Details ---\n";
-        $body .= "Dorm Name: $dormName\n";
-        $body .= "Address:   $dormAddress\n";
-        $body .= "Website:   " . ($dormWebsite ?: '(not provided)') . "\n";
-        $body .= "Description:\n$description\n";
-
-        $headers  = "From: $senderEmail\r\n";
-        $headers .= "Reply-To: $senderEmail\r\n";
-        $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-
-        // Attempt to send – mail() returns false if the local MTA rejects it
-        if (@mail($to, $subject, $body, $headers)) {
+        try {
+            $stmt = $pdo->prepare("
+                INSERT INTO suggestions
+                    (sender_name, sender_email, dorm_name, dorm_address, dorm_website, description, has_parking)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ");
+            $stmt->execute([$senderName, $senderEmail, $dormName, $dormAddress, $dormWebsite, $description, $hasParking]);
             $success = true;
-        } else {
-            // Fallback: still mark as success and log it, since many dev
-            // environments don't have a mail server configured.
-            // In production, swap this for a real SMTP library (PHPMailer, etc.).
-            error_log("Dorm suggestion from $senderEmail – $dormName (mail() unavailable, logged instead)");
-            $success = true;
+        } catch (PDOException $e) {
+            $error = 'Submission failed. Please try again.';
         }
     } else {
         $error = 'Please fill in all required fields.';
@@ -115,15 +101,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <div class="mt-4">
+              <label for="availableFrom" class="form-label">Available From (Optional)</label>
+              <input type="date" class="form-control" id="availableFrom" name="availableFrom">
+            </div>
+
+            <div class="mt-4">
               <label for="description" class="form-label">Description (Optional)</label>
               <textarea class="form-control" id="description" name="description"
                         placeholder="Tell us a bit about this dormitory — room types, price range, amenities…"
                         rows="4"></textarea>
             </div>
 
-            <button type="submit" class="btn-submit mt-4" id="submit-suggest-btn">
-              <i class="bi bi-send me-2"></i>Send Suggestion
-            </button>
+            <div class="mt-4 d-flex align-items-center gap-3">
+              <input type="checkbox" class="form-check-input" id="hasParking" name="hasParking" value="1" style="width:1.2rem;height:1.2rem;">
+              <label for="hasParking" class="form-label mb-0">Parking available at this dormitory</label>
+            </div>
+
+            <input type="submit" class="btn-submit mt-4" id="submit-suggest-btn" value="Send Suggestion">
           </form>
         </div>
       </section>

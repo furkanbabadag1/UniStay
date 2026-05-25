@@ -47,6 +47,13 @@ $currentPage = basename($_SERVER['PHP_SELF']);
               <i class="bi bi-info-circle me-1"></i>Resources
             </a>
           </li>
+          <li class="nav-item">
+            <a class="nav-link <?= $currentPage === 'dashboard.php' ? 'active' : '' ?>"
+               <?= $currentPage === 'dashboard.php' ? 'aria-current="page"' : '' ?>
+               href="dashboard.php">
+              <i class="bi bi-speedometer2 me-1"></i>Dashboard
+            </a>
+          </li>
         </ul>
       </div>
     </div>

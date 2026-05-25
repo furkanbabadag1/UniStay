@@ -48,6 +48,21 @@ CREATE TABLE IF NOT EXISTS ratings (
     FOREIGN KEY (dormitory_id) REFERENCES dormitories(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ===== SUGGESTIONS TABLE =====
+CREATE TABLE IF NOT EXISTS suggestions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sender_name VARCHAR(255) NOT NULL,
+    sender_email VARCHAR(255) NOT NULL,
+    dorm_name VARCHAR(255) NOT NULL,
+    dorm_address VARCHAR(255) NOT NULL,
+    dorm_website VARCHAR(500),
+    description TEXT,
+    has_parking TINYINT(1) DEFAULT 0,
+    available_from DATE,
+    status ENUM('pending','approved','rejected') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ===== SEED DATA: DORMITORIES =====
 INSERT INTO dormitories (name, location, price_per_month, capacity, amenities, image_url) VALUES
 ('Zvezda Danica', 'Downtown Maribor', 350, 250,
